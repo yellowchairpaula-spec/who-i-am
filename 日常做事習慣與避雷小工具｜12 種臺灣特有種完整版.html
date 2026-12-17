@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日常做事習慣與避雷小工具｜12 種臺灣特有種</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas for generating clean PNG share cards -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F5F0',
+            card: '#FFFFFF',
+            ink: { DEFAULT: '#1F2421', muted: '#575E5A', light: '#858C88' },
+            sage: { DEFAULT: '#3B5249', light: '#EBF0EE', dark: '#2A3B34' },
+            terracotta: { DEFAULT: '#B85D3B', light: '#F9EFEA', dark: '#93472B' },
+            borderwarm: '#E2DDD5',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1F2421;
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-image: radial-gradient(#E2DDD5 0.6px, transparent 0.6px);
+      background-size: 20px 20px;
+    }
+    .fade-up {
+      animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .opt-card {
+      transition: all 0.18s ease;
+    }
+    .opt-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -6px rgba(31, 36, 33, 0.1);
+    }
+    .opt-card:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- 頂部導覽列 -->
+  <header class="w-full max-w-2xl mx-auto px-4 sm:px-5 pt-5 pb-3 flex items-center justify-between border-b border-borderwarm/70">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-sage text-white flex items-center justify-center shrink-0">
+        <span class="text-base leading-none">🌿</span>
+      </div>
+      <div class="min-w-0">
+        <div class="font-serif font-bold text-sm sm:text-base text-ink truncate">日常做事習慣與避雷小工具</div>
+        <div class="text-[11px] text-ink-muted truncate">12 種臺灣特有種 × 實用生活指南</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="step-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white border border-borderwarm text-ink-muted">準備開始</span>
+      <button id="header-reset" onclick="resetQuiz()" class="hidden text-xs text-ink-muted hover:text-ink underline underline-offset-4 px-1.5 py-1 cursor-pointer">重測</button>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main id="app" class="w-full max-w-2xl mx-auto px-4 sm:px-5 py-6 flex-grow flex flex-col"></main>
+
+  <!-- 頁尾 -->
+  <footer class="w-full max-w-2xl mx-auto px-4 sm:px-5 py-6 text-center text-[11px] text-ink-muted border-t border-borderwarm/70 mt-6 leading-relaxed">
+    如果最近壓力真的大到撐不住，記得找人聊聊：台灣 24 小時免費安心專線 <a href="tel:1925" class="font-semibold text-sage underline">1925</a> ｜ 生命線 <a href="tel:1995" class="font-semibold text-sage underline">1995</a>
+  </footer>
+
+  <!-- Toast 提示訊息 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink text-white text-xs sm:text-sm px-5 py-3 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 max-w-[92vw] text-center">
+    <span id="toast-msg">已複製</span>
+  </div>
+
+  <!-- 12 種動物詳細介紹 Modal -->
+  <div id="animal-modal" class="fixed inset-0 bg-ink/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4" onclick="closeAnimalModal(event)">
+    <div id="animal-modal-content" class="bg-card border border-borderwarm rounded-2xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-2xl fade-up" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 4 顆燈定義（無百分比，改為「遇到事情哪一顆燈最先亮」）
+    // =========================================================================
+    const LIGHT_META = {
+      save: {
+        code: 'S',
+        key: 'save',
+        name: '省電效率燈',
+        role: '效率腦',
+        color: 'bg-sage',
+        os: '先別浪費力氣，有沒有更快、更省事的方法？'
+      },
+      guard: {
+        code: 'G',
+        key: 'guard',
+        name: '防雷偵測燈',
+        role: '安全網',
+        color: 'bg-ink',
+        os: '等等，這裡好像怪怪的，先檢查清楚別出包！'
+      },
+      pace: {
+        code: 'A',
+        key: 'pace',
+        name: '衝刺綠燈',
+        role: '加速馬達',
+        color: 'bg-terracotta',
+        os: '想太多沒用，先動手做下去就對了！'
+      },
+      empathy: {
+        code: 'E',
+        key: 'empathy',
+        name: '氣氛雷達燈',
+        role: '黏著劑',
+        color: 'bg-[#6B7F75]',
+        os: '大家現在還好嗎？不要有人覺得不舒服～'
+      }
+    };
+
+    // 每種動物專屬的「怎麼跟牠好好相處」小撇步（避免重複同一句）
+    const HOW_TO_CLICK = {
+      SG: '談事情時先給明確的標準跟底線，少說「先做做看再說」。',
+      SA: '直接講最終目標與期限，把做法留給他自己發揮，效率會最高。',
+      SE: '尊重他的步調與個人時間，有事盡量提前用文字說清楚。',
+      GS: '想推進新點子時，順手附上 1～2 個你想過的備案或風險評估。',
+      GA: '清楚交代這件事的退路與停損點，他會更放心地幫你往前衝。',
+      GE: '記得主動謝謝他的幫忙，並提醒他「這塊我來就好」，別讓他累壞。',
+      AS: '把大任務拆成有趣的小實驗，給他一點彈性跟新鮮感。',
+      AG: '開會直接切入重點，確定方向後就少中途臨時改來改去。',
+      AE: '給他一點正向回饋與互動感，同時幫他留意別答應超過負荷的事。',
+      ES: '保持真誠不繞圈子，別強迫他參加無意義的表面社交。',
+      EG: '一開始就把分工與交接對象講清楚，別讓他默默把漏掉的細節全補完。',
+      EA: '讓他知道這件事背後的意義與初衷，同時偶爾溫柔幫他踩一下煞車。'
+    };
+
+    // =========================================================================
+    // 2. 12 種臺灣特有種／代表動物完整資料庫
+    // =========================================================================
+    const ANIMALS = {
+      SG: {
+        code: 'SG', name: '臺灣穿山甲', emoji: '🐾', type: '精算型守門員',
+        oneLiner: '平時安靜省力，遇到危險立刻保護好自己跟重要資源。',
+        eco: '夜行性、行動緩慢但專注省力；遇到威脅立刻捲曲成鱗片球防禦，把風險降到最低。',
+        envGreen: '規則清楚、少無效會議、看重品質與實際成果的穩定環境。',
+        envRed: '天天救火、權責不清、一直靠情緒勒索推進的混亂團隊。',
+        roles: ['流程優化', '風險把關', '後勤規劃'],
+        valueLine: '我擅長把複雜又容易出包的事理順，幫團隊省下冤枉時間跟成本。',
+        friends: ['GS', 'SE', 'EG'], clash: ['AE', 'AS'],
+        coexist: '遇到想先衝再說的人，不用硬踩煞車，順著講「好喔可以試，那這兩件事我們先確認一下免得白做」。',
+        stopLoss: '先把分內事做好準時下班，不屬於你權限的漏洞，不要用熬夜去硬補。',
+        screening: ['對方能不能講清楚「做完的標準」？', '遇到出包時，他們是檢討流程還是找戰犯？', '會不會一直要你「先幫忙擋一下」卻沒給資源？'],
+        blindSpots: ['太早把別人的風險扛在自己身上，導致心很累。', '算得太精，有時候連小步試錯的機會都直接放棄。'],
+        microTips: ['本週練習：遇到不在職責內的事，先問「這件事有優先順序嗎？」而不是默默接下。', '挑一件你已經會的小事，花 20 分鐘做極小測試，收集真實回饋。']
+      },
+      SA: {
+        code: 'SA', name: '臺灣石虎', emoji: '🐆', type: '極簡型破局手',
+        oneLiner: '動作敏捷精準，討厭做白工，看準目標就俐落出手。',
+        eco: '獨行、領域性強，擅長在複雜地形中找最省力的路線精準伏擊，絕不浪費多餘體力。',
+        envGreen: '目標明確、給足自主權、用結果說話而不愛管細節的環境。',
+        envRed: '凡事都要填一堆無意義報表、層層簽核、步伐超慢的官僚組織。',
+        roles: ['專案突破', '效率改造', '獨立接案'],
+        valueLine: '我擅長用最少資源找到最短路徑，快速把卡住的專案推進。',
+        friends: ['AS', 'AG', 'ES'], clash: ['EG', 'GE'],
+        coexist: '遇到講話慢、一直重複確認的人，別急著打斷，直接幫他順一句「所以我們現在就先這樣做對吧？」。',
+        stopLoss: '把重複又沒價值的雜事整理成模板或自動化，省下來的時間留給自己。',
+        screening: ['這份工作是看「結果」還是看「你坐多久」？', '主管願不願意授權讓你自己決定做法？', '團隊裡是不是充滿「一直開會卻不做事」的人？'],
+        blindSpots: ['覺得太簡單的事容易沒耐心，漏掉收尾細節。', '偶爾嫌別人慢，忘記大家需要緩衝時間。'],
+        microTips: ['重要事情交出去前，強迫自己停 3 分鐘檢查最後一關。', '跟步調不同的人合作時，先講清楚「目標是什麼」就好。']
+      },
+      SE: {
+        code: 'SE', name: '臺灣長鬃山羊', emoji: '🐐', type: '溫和型邊界家',
+        oneLiner: '性格溫和安靜，但心裡把界線跟安全感站得極穩。',
+        eco: '臺灣唯一原生牛科動物，生性機警安靜、不愛爭鬥，專挑陡峭但安全的岩壁活動。',
+        envGreen: '彼此尊重界線、步調穩定、不太需要強迫社交的舒服空間。',
+        envRed: '愛刺探隱私、喜歡搞小團體、動不動就情緒化施壓的職場。',
+        roles: ['行政協調', '品質維護', '專業幕僚'],
+        valueLine: '我做事穩定好相處，能默默守住品質底線，讓團隊少很多內耗。',
+        friends: ['SG', 'ES', 'EG'], clash: ['AG', 'AE'],
+        coexist: '遇到催很急的人，不用當場硬答應，回他一句「好，我看一下手邊的東西，晚點跟你說什麼時候好」。',
+        stopLoss: '練習不秒回非緊急訊息，把下班後的個人時間穩穩留給自己。',
+        screening: ['團隊平常怎麼看待「準時下班」與「休息時間」？', '同事之間的抱怨是偶爾抒發還是每天充滿低氣壓？', '主管說話會不會常常帶有指責或酸言酸語？'],
+        blindSpots: ['不想吵架所以把不舒服吞下去，累積到最後突然切斷。', '太習慣維持現狀，錯過不錯的新機會。'],
+        microTips: ['這週練習一次溫和但明確的拒絕：「這週比較滿，這次先沒辦法喔」。', '每個月留 1 小時整理自己的財務與技能，增加安全感。']
+      },
+      GS: {
+        code: 'GS', name: '領角鴞', emoji: '🦉', type: '策略型軍師',
+        oneLiner: '先看清全貌才動手，討厭瞎忙與沒有邏輯的形式主義。',
+        eco: '白天靜止偽裝觀察環境，夜間憑優異聽力與視覺精準出擊、飛行幾乎無聲。',
+        envGreen: '重視思考深度、允許事前評估、願意聽真話與理性討論的團隊。',
+        envRed: '只看誰最會喊口號、不顧現實條件就硬要大家衝的盲目環境。',
+        roles: ['策略分析', '系統規劃', '顧問診斷'],
+        valueLine: '我擅長在動手前就幫你看清盲點與風險，讓大家少走冤枉路。',
+        friends: ['SG', 'GA', 'ES'], clash: ['AS', 'EA'],
+        coexist: '跟行動派合作時，別一次把所有壞狀況都講出來，挑最重要的一個講「先試可以，不過這點要稍微注意一下」。',
+        stopLoss: '不要再替不聽勸的人焦慮；把建議講清楚一次，剩下的決定權還給對方。',
+        screening: ['決策者聽得進不同意見嗎？', '專案失敗時，他們會檢討原因還是靠直覺硬凹？', '工作內容有清楚的目標與指標嗎？'],
+        blindSpots: ['很容易「想太遠、準備太久」，結果遲遲沒跨出第一步。', '看到別人沒照邏輯做事容易在心裡默默扣分。'],
+        microTips: ['情報收集到 70% 就強制先做第一個草稿，不准再查資料。', '把長期大煩惱拆成「未來 14 天能測試的小假設」。']
+      },
+      GA: {
+        code: 'GA', name: '臺灣水鹿', emoji: '🦌', type: '穩健型開創者',
+        oneLiner: '敢於開拓新路線，但永遠先繫好安全帶、確認退路。',
+        eco: '高海拔大型草食動物，適應力強，但嗅覺與聽覺極敏銳，會先確認安全退路才移動。',
+        envGreen: '有成長空間、資源合理、犯錯時能理性復盤並繼續前進的團隊。',
+        envRed: '要你空手拓荒卻不給任何支援、出事就全部推給第一線的環境。',
+        roles: ['業務開發', '新專案主導', '產品規劃'],
+        valueLine: '我能帶專案往前衝，同時把風險控制在團隊賠得起的範圍內。',
+        friends: ['GS', 'AG', 'GE'], clash: ['SE', 'ES'],
+        coexist: '對方比較謹慎的時候，順手講一下「如果這條路不行，我們還有另一個方法」，他通常就放心了。',
+        stopLoss: '每個新嘗試都先設定「最大損失上限」（時間或金錢），超過就果斷停。',
+        screening: ['新計畫有給足夠的試錯時間跟預算嗎？', '主管平常是支持型還是事後諸葛型？', '團隊有沒有留退路或風控機制？'],
+        blindSpots: ['既想衝又怕錯，壓力大時容易兩邊拉扯、特別累。', '太習慣什麼都自己先扛下來做好準備。'],
+        microTips: ['開新案子前，先寫下「最壞情況是什麼、我可以怎麼退」。', '練習把 20% 的小任務交給隊友，不要全部捏在手裡。']
+      },
+      GE: {
+        code: 'GE', name: '臺灣藍鵲', emoji: '🐦', type: '可靠型照顧者',
+        oneLiner: '把風險跟大家的感受一起扛，是最可靠的團隊守護者。',
+        eco: '著名的「巢邊幫手制度」鳥類，會全族一起照顧幼鳥、警戒驅敵，把團隊扛在肩上。',
+        envGreen: '互助氣氛好、大家懂得感恩與分工、重視長期信任的暖心環境。',
+        envRed: '理所當然把你當免費工具人、你越負責別人越擺爛的消耗型組織。',
+        roles: ['團隊管理', '客服關係', '教育輔導'],
+        valueLine: '我擅長把團隊照顧好、補齊漏洞，讓每個人都能安心發揮。',
+        friends: ['EG', 'GA', 'AE'], clash: ['SA', 'AS'],
+        coexist: '遇到講話很直的人，別急著覺得他兇，很多時候他只是想趕快把事情講完去忙下一件。',
+        stopLoss: '幫人之前先確認「我有沒有餘裕」，不要犧牲自己的休息去填別人的洞。',
+        screening: ['這裡是不是「能者多勞、累死負責的人」？', '大家會彼此謝謝，還是把幫忙當應該的？', '主管願不願意替團隊擋掉不合理的要求？'],
+        blindSpots: ['太容易把別人的課題與情緒都背在自己身上。', '很難拒絕熟人或看起來很可憐的請求。'],
+        microTips: ['幫人前先問自己：「如果我這次拒絕，天會塌下來嗎？」', '每週保留一段完全屬於自己、不服務任何人的獨處時間。']
+      },
+      AS: {
+        code: 'AS', name: '臺灣獼猴', emoji: '🐒', type: '靈活型實驗家',
+        oneLiner: '反應快、學習力強，用最小成本快速試錯，不戀戰。',
+        eco: '智商高、問題解決能力極強，擅長觀察環境並快速調整策略，不死守舊方法。',
+        envGreen: '節奏快、鼓勵實驗、彈性高且不太管你怎麼達成目標的環境。',
+        envRed: '一成不變、每天重複一模一樣動作、不准有任何新點子的環境。',
+        roles: ['行銷創意', '社群經營', '新創營運'],
+        valueLine: '我能快速試出市場喜歡什麼，用低成本找到最有效的突破口。',
+        friends: ['SA', 'AG', 'EA'], clash: ['SG', 'GE'],
+        coexist: '想試新點子又怕對方嫌麻煩，就說「這個不花太多時間，我們先試這禮拜看看效果」。',
+        stopLoss: '就算覺得環境無聊，每天先花 15 分鐘把成果存成作品集，替自己留退路。',
+        screening: ['他們能不能接受「先做小測試再慢慢改」？', '平常有沒有機會接觸到新鮮的題目或工具？', '流程會不會僵化到連改一個小地方都要等半個月？'],
+        blindSpots: ['點子很多，但常常做到 70% 最有趣的地方就想換下一題。', '在死線逼近前容易拖延枯燥的收尾工作。'],
+        microTips: ['幫你的每個小靈感加上「15 分鐘收尾清單」，把它整理成作品。', '這週挑一件拖最久的雜事，設鬧鐘 10 分鐘直接開工。']
+      },
+      AG: {
+        code: 'AG', name: '大冠鷲', emoji: '🦅', type: '精準型衝刺手',
+        oneLiner: '耐心等待最佳氣流，鎖定目標就全速俯衝搞定。',
+        eco: '擅長利用熱氣流盤旋省力，一旦鎖定目標便迅速俯衝捕捉，執行力與精準度超高。',
+        envGreen: '目標清晰、賞罰分明、能讓人專注攻克高價值難題的環境。',
+        envRed: '方向一天換三次、一直被打斷去做無關緊要雜事的環境。',
+        roles: ['專案主導', '關鍵談判', '技術攻堅'],
+        valueLine: '只要目標明確，我就能在期限內用高品質把事情強勢拿下。',
+        friends: ['SA', 'GA', 'AS'], clash: ['SE', 'ES'],
+        coexist: '覺得別人動作慢的時候先忍一下，有時他們不是在拖，只是還沒搞清楚重點在哪。',
+        stopLoss: '把一天切成「專注衝刺時段」，關掉通知，別讓雜事磨光你的衝勁。',
+        screening: ['團隊的大方向穩不穩定，會不會朝令夕改？', '高表現的人會不會得到實質的回報或空間？', '有沒有足夠的權限讓你把事情一次做對？'],
+        blindSpots: ['壓力大時容易急躁，講話太直接不小心傷到人。', '只盯著終點衝，忘記適時休息或肯定自己。'],
+        microTips: ['講完重點後多加一句：「這樣對你來說方便嗎？」會更順暢。', '完成一個大目標後，強制自己休息半天再接下一個。']
+      },
+      AE: {
+        code: 'AE', name: '冠羽畫眉', emoji: '🐤', type: '暖心型行動派',
+        oneLiner: '活潑有朝氣、重情重義，看到需要幫忙會第一個伸出手。',
+        eco: '臺灣特有種，極度活潑愛鳴唱、群居性強，並具有「合作生殖」一起輪流育雛的暖心習性。',
+        envGreen: '有互動、氣氛開放、能感受到「我的付出真的有幫到人」的環境。',
+        envRed: '冷冰冰、人人自危、各自關起門來不講話的高壓環境。',
+        roles: ['公關溝通', '活動企劃', '客戶成功'],
+        valueLine: '我能快速凝聚團隊氣氛，把想法化為有溫度的實際行動。',
+        friends: ['EA', 'GE', 'EG'], clash: ['SG', 'ES'],
+        coexist: '對方比較冷淡安靜，不一定是討厭你，可能他就是喜歡自己默默做事，直接講你要他幫哪一塊就好。',
+        stopLoss: '先照顧好自己的電量，再決定今天要分多少熱情給別人。',
+        screening: ['同事之間平常的互動是溫暖的還是各懷鬼胎？', '你的努力容易被看見與回饋嗎？', '這份工作有沒有機會跟真實的人互動、解決問題？'],
+        blindSpots: ['太容易熱血衝太快，結果答應了超過自己負荷的事。', '一旦環境氣氛很僵，你的動力就會掉非常快。'],
+        microTips: ['答應幫忙前先說：「我確認一下行程，晚點回覆你喔」。', '把每天讓你開心的小回饋記下來，當作自己的能量補給。']
+      },
+      ES: {
+        code: 'ES', name: '櫻花鉤吻鮭', emoji: '🐟', type: '清醒型觀察家',
+        oneLiner: '看懂氣氛但不隨波逐流，對環境與底線有自己的堅持。',
+        eco: '冰河時期孑遺魚類，對水溫與水質要求極高，環境不對就無法生存，底線非常清晰。',
+        envGreen: '真誠不虛偽、價值觀相近、不強迫演戲社交的乾淨環境。',
+        envRed: '充滿辦公室政治、說一套做一套、要求你昧著良心配合的環境。',
+        roles: ['內容創作', '品牌策展', '深度研究'],
+        valueLine: '我對細節與真實度極度敏銳，能守住品牌或團隊最核心的質感。',
+        friends: ['SE', 'SA', 'GS'], clash: ['AE', 'AG'],
+        coexist: '跟想法差太多的人也不用勉強說服，點點頭笑一下，保持舒服的距離就夠了。',
+        stopLoss: '每天留一段安靜不被打擾的獨處時間，把別人的雜音過濾掉。',
+        screening: ['老闆與團隊「說的」跟「實際做的」一致嗎？', '這個環境會不會要求你去做自己不認同的事？', '你有沒有空間保持自己的節奏與專業堅持？'],
+        blindSpots: ['對環境太挑剔，有時會因為一點不對味就整個關機。', '容易在心裡把委屈放大，卻懶得跟別人解釋。'],
+        microTips: ['分清楚「原則問題」跟「小瑕疵」，放過不重要的細節。', '找 1～2 個頻率對的朋友聊聊，不用強求所有人都懂你。']
+      },
+      EG: {
+        code: 'EG', name: '東方蜜蜂', emoji: '🐝', type: '細膩型協調者',
+        oneLiner: '既照顧別人的心情，又默默把大家漏掉的細節補齊。',
+        eco: '本土代表昆蟲，擁有極高默契的群體分工與細膩協作能力，是維持生態平衡的關鍵。',
+        envGreen: '分工清楚、彼此尊重專業、能穩定合作並互相補位的團隊。',
+        envRed: '充滿爭功諉過、沒人做收尾、只看表面功夫不管細節的環境。',
+        roles: ['專案協調', '營運管理', '使用者體驗'],
+        valueLine: '我能接住大家的需求與細節，讓整個團隊的合作像齒輪一樣順。',
+        friends: ['GE', 'SG', 'SE'], clash: ['SA', 'AG'],
+        coexist: '遇到只講大方向、懶得管細節的人，直接列兩個選項給他挑「你覺得我們要選 A 還是 B？」。',
+        stopLoss: '別再默默當那個「誰都不做我來補」的人，把沒分工好的事情攤在檯面上確認。',
+        screening: ['團隊有清楚的分工表嗎，還是都靠熱心人補位？', '出問題時大家會一起解決，還是推給最配合的那個人？', '你的細膩與整理能力在這裡是被重視的嗎？'],
+        blindSpots: ['容易因為怕別人不開心，一直把麻煩事往自己身上攬。', '接收太多別人的情緒，下班後覺得腦袋很重。'],
+        microTips: ['每次接任務前先確認：「這件事做完後交給誰接手？」。', '練習區分「對方的焦慮」跟「我的責任」。']
+      },
+      EA: {
+        code: 'EA', name: '臺灣黑熊', emoji: '🐻', type: '感性型推進者',
+        oneLiner: '平時低調走自己的路，只要認定目標或守護對象，爆發力驚人。',
+        eco: '平時安靜獨行、活動範圍廣，不輕易與人衝突；但當守護幼熊或重要領域時，氣場與行動力極強。',
+        envGreen: '理念相合、被信任、能讓你全心投入自己認同之事的環境。',
+        envRed: '冷漠功利、只談算計沒有半點人情味、違背你內心信念的環境。',
+        roles: ['品牌主理', '倡議推動', '核心夥伴'],
+        valueLine: '只要是我認同的價值與團隊，我能投入極高的韌性與行動力。',
+        friends: ['AE', 'AS', 'GE'], clash: ['GS', 'SG'],
+        coexist: '對方只看數字跟成本的時候，講理念他不一定有感，直接說「這樣做大家會輕鬆很多」更容易通。',
+        stopLoss: '就算再有熱情，也要先幫自己留好「存款跟體力」的底線，才能走得久。',
+        screening: ['這件事的核心價值，是我真心認同的嗎？', '合作對象是不是重承諾、值得信任的人？', '這個環境會不會一直在消耗你的熱情卻不給回報？'],
+        blindSpots: ['只要一認定就很容易全押上去，忽略現實成本與停損點。', '一旦被信任的人辜負，打擊會特別大。'],
+        microTips: ['熱情上來想衝的時候，先給自己 24 小時冷靜期再做決定。', '把「情感投入」跟「現實條件」分開看，保護好自己的底氣。']
+      }
+    };
+
+    const ANIMAL_LIST = Object.values(ANIMALS);
+
+    // =========================================================================
+    // 3. 13 題精準分流問卷
+    // =========================================================================
+    const QUESTIONS = [
+      { id: 1, tag: '時間壓力', scenario: '這週五要交一個重要東西，但到了禮拜三你發現進度比預想中慢，你的第一反應是？', options: [
+        { k: 'save', t: '立刻砍掉不影響結果的細節，只做最關鍵的部分把東西生出來。' },
+        { k: 'guard', t: '馬上把剩下的工作重排一次，確認哪裡可能出包，先補救最危險那塊。' },
+        { k: 'pace', t: '關掉通知、買杯咖啡，趁現在直接埋頭爆衝一波再說。' },
+        { k: 'empathy', t: '先跟相關的人打聲招呼、確認大家的期待，別讓別人突然嚇一跳。' }
+      ]},
+      { id: 2, tag: '團隊卡關', scenario: '大家開會討論一件有點重要的事，結果講了半小時還是沒結論，你通常會？', options: [
+        { k: 'save', t: '心裡覺得很浪費時間，找機會總結「所以我們現在先決定 A 好不好？」。' },
+        { k: 'guard', t: '把沒講清楚的風險或漏洞點出來，確認大家都想過後才放心定案。' },
+        { k: 'pace', t: '覺得一直講沒用，提議「不如先挑一個做做看，不對再改！」。' },
+        { k: 'empathy', t: '留意有沒有安靜沒講話的人，順勢問他一下「你覺得這樣可以嗎？」。' }
+      ]},
+      { id: 3, tag: '收到批評', scenario: '你花了不少心力做的東西，突然被主管或客戶說「感覺不太對」，你第一秒會先？', options: [
+        { k: 'save', t: '直接問清楚：「具體要改哪三個地方？」省得來回猜來猜去。' },
+        { k: 'guard', t: '冷靜回想是哪個環節漏看了規則或前提，下次要把關得更緊。' },
+        { k: 'pace', t: '馬上想出兩三個替代方案，先改一版給對方看最快。' },
+        { k: 'empathy', t: '先感受對方的語氣與情緒，確認他是對事不對人，還是哪裡不開心。' }
+      ]},
+      { id: 4, tag: '生活規則', scenario: '平常在生活或工作上，面對「別人訂好但有點麻煩的規定」，你大多會？', options: [
+        { k: 'save', t: '在不被發現或不出事的前提下，找更省力的方法繞過去。' },
+        { k: 'guard', t: '雖然覺得麻煩，但想到違反規定可能出問題，還是會乖乖照做。' },
+        { k: 'pace', t: '覺得不合理就直接反應或自己試新做法，先做再看反應。' },
+        { k: 'empathy', t: '看大家怎麼做，不想因為自己特立獨行讓旁人難做人。' }
+      ]},
+      { id: 5, tag: '幫人做事', scenario: '身邊的人拜託你幫一個「其實不在你分內、但也不算太難」的忙，你通常會？', options: [
+        { k: 'save', t: '教他怎麼用最快的方法自己做，這樣下次不用再來找我。' },
+        { k: 'guard', t: '先問清楚細節跟責任歸屬，確定不會害自己背黑鍋才答應。' },
+        { k: 'pace', t: '反正順手，直接接過來三兩下幫他搞定最快。' },
+        { k: 'empathy', t: '看對方是不是真的快撐不住了，只要還有餘裕就會先幫他一把。' }
+      ]},
+      { id: 6, tag: '出門旅行', scenario: '跟朋友自由行，突然遇到「原本想去的店公休」這種小意外，你會？', options: [
+        { k: 'save', t: '直接找離我們最近、評價還行的店，不用多走路最實在。' },
+        { k: 'guard', t: '其實出門前我就先存好一兩家備案了，現在馬上可以切換。' },
+        { k: 'pace', t: '剛好！直接隨機走進旁邊一條沒逛過的巷子探險。' },
+        { k: 'empathy', t: '先問問旅伴現在會不會累或餓，看大家最想怎麼安排。' }
+      ]},
+      { id: 7, tag: '做大決定', scenario: '面對一個重要選擇（例如換工作、搬家、買大東西），你最常卡在？', options: [
+        { k: 'save', t: '算盤打得很精，覺得「好像沒划算到值得我費這個力氣」。' },
+        { k: 'guard', t: '一直想到「萬一選錯了怎麼辦」，忍不住反覆檢查所有風險。' },
+        { k: 'pace', t: '其實我很少卡住，覺得感覺對了就先跳下去試試看再說。' },
+        { k: 'empathy', t: '會一直顧慮這個決定會不會讓家人、另一半或同事失望或麻煩。' }
+      ]},
+      { id: 8, tag: '訊息習慣', scenario: '看到群組或同事傳來一則落落長、沒講重點的訊息時？', options: [
+        { k: 'save', t: '快速掃到最後一行，只想確認「所以需要我做什麼？」。' },
+        { k: 'guard', t: '會怕漏掉重要細節或隱藏條件，還是會硬著頭皮從頭看完。' },
+        { k: 'pace', t: '看不下去就直接打電話過去講，三分鐘解決比較快。' },
+        { k: 'empathy', t: '能感覺到對方講這麼長應該很焦慮或很在意，會先耐心安撫回應。' }
+      ]},
+      { id: 9, tag: '衝突現場', scenario: '兩個同事或朋友在你面前氣氛很僵、快吵起來了，你的本能是？', options: [
+        { k: 'save', t: '心裡覺得很消耗，能閃則閃，或是默默把焦點拉回事情本身。' },
+        { k: 'guard', t: '先冷靜聽清楚兩邊到底各自講了什麼，確保不會有人黑白講或誤會。' },
+        { k: 'pace', t: '直接跳出來說「停一下，我們現在先把問題解決好嗎？」。' },
+        { k: 'empathy', t: '馬上覺得壓力很大，會想辦法打圓場、緩解氣氛，讓大家先消氣。' }
+      ]},
+      { id: 10, tag: '壓力反應', scenario: '當你最近真的忙到爆炸、壓力很大的時候，你最容易變成哪一種狀態？', options: [
+        { k: 'save', t: '變得超不想講話，只想把所有不必要的社交與雜事全部砍光。' },
+        { k: 'guard', t: '變得很緊繃，什麼小事都要一再確認，怕任何一個環節出包。' },
+        { k: 'pace', t: '變得有點急躁，覺得身邊的人動作怎麼都這麼慢、一直卡住。' },
+        { k: 'empathy', t: '變得特別敏感，別人語氣稍微重一點就容易在心裡想很久。' }
+      ]},
+      { id: 11, tag: '成就感來源', scenario: '一天結束後，哪一件事最會讓你覺得「今天過得真不錯、很痛快」？', options: [
+        { k: 'save', t: '用比預期少一半的時間，把原本很麻煩的事漂亮搞定了。' },
+        { k: 'guard', t: '提早發現一個大家沒注意到的坑，順利把事情穩穩守住。' },
+        { k: 'pace', t: '原本一直拖著沒動的事，今天終於跨出第一步並衝出進度了。' },
+        { k: 'empathy', t: '聽到有人真心跟你說一句：「今天還好有你在，真的幫大忙了。」' }
+      ]},
+      { id: 12, isMulti: true, tag: '動力開關（可複選 1～2 項）', scenario: '什麼情況會讓你特別有動力把事情做好？', options: [
+        { k: 'VALUE', t: '看得到實際回報（錢、成果或時間變多）' },
+        { k: 'GROWTH', t: '有挑戰性、能學到新鮮有趣的東西' },
+        { k: 'STABLE', t: '規則清楚、讓人覺得很安心踏實' },
+        { k: 'IMPACT', t: '真的能幫到我在乎的人或團隊' }
+      ]},
+      { id: 13, isContext: true, tag: '現實處境校準（不影響動物類型）', scenario: '最後一題，你現在的現實狀況最接近哪一種？', options: [
+        { k: 'CASH', title: '求穩現金流期', t: '最近不能斷薪或有經濟壓力，最重要的是先顧好收入。' },
+        { k: 'GROW', title: '有餘裕轉型期', t: '手邊還有存款或後援，想趁現在找更適合的新方向。' },
+        { k: 'LEAD', title: '帶隊／決策者期', t: '自己是老闆、自由接案或主管，要扛團隊跟決定。' },
+        { k: 'STUCK', title: '職場內耗卡關期', t: '目前環境很消耗人，但暫時沒辦法馬上離開。' }
+      ]}
+    ];
+
+    const CONTEXT_ADVICE = {
+      CASH: { label: '求穩現金流期', strategy: '這階段不要衝動裸辭或砸大錢試錯，先用最省力的方式守住固定收入，把下班時間拿來養第二條路。' },
+      GROW: { label: '有餘裕轉型期', strategy: '既然有安全墊，這正是用「小成本 2 週實驗」去測試新環境與新角色的最佳時機。' },
+      LEAD: { label: '帶隊／決策者期', strategy: '把你的重心放在「選對互補隊友」跟「把重複決策寫成清楚規則」，別什麼都自己扛。' },
+      STUCK: { label: '職場內耗卡關期', strategy: '先止血、保護心理電量！不要再替不屬於你的爛攤子焦慮，把力氣留給下一個出口。' }
+    };
+
+    const state = {
+      view: 'intro',
+      idx: 0,
+      answers: {},
+      motives: [],
+      context: 'CASH'
+    };
+
+    const appEl = document.getElementById('app');
+    const stepBadge = document.getElementById('step-badge');
+    const headerReset = document.getElementById('header-reset');
+
+    function render() {
+      if (state.view === 'intro') {
+        stepBadge.textContent = '準備開始';
+        headerReset.classList.add('hidden');
+        renderIntro();
+      } else if (state.view === 'quiz') {
+        stepBadge.textContent = `第 ${state.idx + 1} / ${QUESTIONS.length} 題`;
+        headerReset.classList.remove('hidden');
+        renderQuiz();
+      } else {
+        stepBadge.textContent = '專屬分析報告';
+        headerReset.classList.remove('hidden');
+        renderResult();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderIntro() {
+      appEl.innerHTML = `
+        <div class="fade-up space-y-6">
+          <section class="bg-card border border-borderwarm rounded-2xl p-6 sm:p-8 shadow-xs">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-sage-light text-sage text-xs font-semibold mb-4">
+              <span>共有 12 種臺灣特有種</span>
+              <span>·</span>
+              <span>約 2 分鐘</span>
+            </div>
+
+            <h1 class="font-serif text-[22px] sm:text-3xl font-bold text-ink leading-snug mb-3">
+              從你平常做事的方式，<br/>看看你最像哪一種<span class="whitespace-nowrap">臺灣特有種</span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-ink-muted leading-relaxed mb-6">
+              透過 13 個日常小情境，幫你輕鬆整理出三件最實用的事：<br class="sm:hidden" /><strong class="text-ink whitespace-nowrap">看懂自己</strong>、<strong class="text-ink whitespace-nowrap">找到適合的環境</strong>、<strong class="text-ink whitespace-nowrap">提早避開雷區</strong>。
+            </p>
+
+            <div class="p-3.5 rounded-xl bg-paper border border-borderwarm/80 text-xs sm:text-sm text-ink-muted leading-relaxed mb-6">
+              💡 <strong class="text-ink">小預告：</strong>結果除了對應 12 種臺灣特有種，還會依你平常的習慣，分成<strong class="text-sage-dark whitespace-nowrap">「專精主導型」</strong>（專精某一種做法），或是<strong class="text-terracotta-dark whitespace-nowrap">「雙軌切換型」</strong>（看情況自由切換兩種）喔！
+            </div>
+
+            <button onclick="startQuiz()" class="w-full py-4 px-6 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <span>開始看看我是哪一種動物</span>
+              <span>→</span>
+            </button>
+          </section>
+
+          <section class="bg-card border border-borderwarm rounded-2xl p-5 sm:p-7 shadow-xs">
+            <div class="flex items-baseline justify-between gap-2 flex-wrap mb-4">
+              <h2 class="font-serif text-base sm:text-lg font-bold text-ink">搶先看：共有這 12 種<span class="whitespace-nowrap">臺灣特有種</span></h2>
+              <span class="text-[11px] text-ink-muted whitespace-nowrap">依生態習性對應</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${ANIMAL_LIST.map(a => `
+                <div class="p-3.5 rounded-xl bg-paper border border-borderwarm/80 flex items-start gap-3 min-w-0">
+                  <span class="text-2xl leading-none shrink-0 mt-0.5">${a.emoji}</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="font-bold text-sm text-ink">${a.name}</span>
+                      <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-borderwarm text-sage">${a.code}</span>
+                    </div>
+                    <div class="text-xs font-semibold text-terracotta-dark mt-0.5">${a.type}</div>
+                    <p class="text-[11px] text-ink-muted mt-1 leading-snug break-words">${a.oneLiner}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderQuiz() {
+      const q = QUESTIONS[state.idx];
+      const pct = Math.round(((state.idx + 1) / QUESTIONS.length) * 100);
+
+      let optionsHtml = '';
+      if (q.isMulti) {
+        optionsHtml = `
+          <div class="space-y-3">
+            ${q.options.map((opt, i) => {
+              const active = state.motives.includes(opt.k);
+              return `
+                <button onclick="toggleMotive('${opt.k}')" class="opt-card w-full text-left p-4 rounded-xl border ${active ? 'border-sage bg-sage-light/70 ring-1 ring-sage' : 'border-borderwarm bg-paper/60'} flex items-center gap-3 cursor-pointer">
+                  <span class="w-7 h-7 rounded-md ${active ? 'bg-sage text-white' : 'bg-white border border-borderwarm text-ink'} text-xs font-bold flex items-center justify-center shrink-0">${active ? '✓' : i + 1}</span>
+                  <span class="text-sm sm:text-[15px] text-ink font-medium">${opt.t}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <button onclick="nextFromMulti()" class="w-full mt-5 py-3.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-sm cursor-pointer">
+            選好了，前往最後一題 →
+          </button>
+        `;
+      } else if (q.isContext) {
+        optionsHtml = `
+          <div class="space-y-3">
+            ${q.options.map((opt, i) => {
+              const active = state.context === opt.k;
+              return `
+                <button onclick="selectContext('${opt.k}')" class="opt-card w-full text-left p-4 rounded-xl border ${active ? 'border-terracotta bg-terracotta-light/70 ring-1 ring-terracotta' : 'border-borderwarm bg-paper/60'} flex items-start gap-3 cursor-pointer">
+                  <span class="w-7 h-7 rounded-md ${active ? 'bg-terracotta text-white' : 'bg-white border border-borderwarm text-ink'} text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm sm:text-[15px] text-ink">${opt.title}</div>
+                    <p class="text-xs sm:text-sm text-ink-muted mt-0.5 leading-relaxed">${opt.t}</p>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const chosen = state.answers[q.id];
+        optionsHtml = `
+          <div class="space-y-3">
+            ${q.options.map((opt, i) => {
+              const active = chosen === opt.k;
+              return `
+                <button onclick="selectSingle(${q.id}, '${opt.k}')" class="opt-card w-full text-left p-4 rounded-xl border ${active ? 'border-sage bg-sage-light/70 ring-1 ring-sage' : 'border-borderwarm bg-paper/60'} flex items-start gap-3 cursor-pointer">
+                  <span class="w-7 h-7 rounded-md ${active ? 'bg-sage text-white' : 'bg-white border border-borderwarm text-ink'} text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                  <span class="text-sm sm:text-[15px] text-ink leading-relaxed">${opt.t}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      appEl.innerHTML = `
+        <div class="fade-up w-full">
+          <div class="mb-4">
+            <div class="flex justify-between text-xs text-ink-muted mb-1.5">
+              <span class="font-semibold text-sage">${q.tag}</span>
+              <span class="font-mono">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-borderwarm rounded-full overflow-hidden">
+              <div class="h-full bg-sage transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <section class="bg-card border border-borderwarm rounded-2xl p-5 sm:p-8 shadow-xs">
+            <h2 class="font-serif text-lg sm:text-xl font-bold text-ink leading-relaxed mb-5">${q.scenario}</h2>
+            ${optionsHtml}
+            <div class="mt-6 pt-4 border-t border-borderwarm/70 flex items-center justify-between text-xs text-ink-muted">
+              <button onclick="prevQuestion()" class="px-2.5 py-1.5 rounded-lg hover:bg-paper cursor-pointer">← ${state.idx === 0 ? '回首頁' : '上一題'}</button>
+              <span>${q.isMulti ? '最多選 2 項' : '點選自動前進'}</span>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function computeResult() {
+      const scores = { save: 0, guard: 0, pace: 0, empathy: 0 };
+      for (let i = 1; i <= 11; i++) {
+        const k = state.answers[i];
+        if (k && scores[k] !== undefined) scores[k] += 3;
+      }
+      const ranked = Object.keys(scores)
+        .map(k => ({ ...LIGHT_META[k], val: scores[k] }))
+        .sort((a, b) => b.val - a.val);
+
+      const first = ranked[0];
+      const second = ranked[1];
+      const pairCode = `${first.code}${second.code}`;
+      const animal = ANIMALS[pairCode] || ANIMALS.SG;
+      const mode = (first.val - second.val >= 6) ? 'PRO' : 'FLX';
+      const fullCode = `${animal.code}-${mode}`;
+      const modeLabel = mode === 'PRO'
+        ? `專精主導型（主攻：${first.name}）`
+        : `雙軌切換型（${first.name} × ${second.name}）`;
+      const modeNote = mode === 'PRO'
+        ? `遇到事情時，你的<strong>「${first.name}」</strong>非常鮮明，大多會先靠它一路扛到底。`
+        : `你的<strong>「${first.name}」</strong>跟<strong>「${second.name}」</strong>兩顆燈幾乎一樣亮，會看場合自由切換這兩種模式！`;
+      const ctxInfo = CONTEXT_ADVICE[state.context] || CONTEXT_ADVICE.CASH;
+
+      return { animal, ranked, mode, modeLabel, modeNote, fullCode, ctxInfo };
+    }
+
+    function renderResult() {
+      const { animal, ranked, modeLabel, modeNote, fullCode, ctxInfo } = computeResult();
+      const badges = ['🥇 第一個亮', '🥈 第二個亮', '🥉 第三個亮', '💡 備用好燈'];
+      const friendsList = animal.friends.map(c => ANIMALS[c]).filter(Boolean);
+      const clashList = animal.clash.map(c => ANIMALS[c]).filter(Boolean);
+
+      window.__EXPORT_CODE__ = fullCode;
+      window.__EXPORT_NAME__ = animal.name;
+
+      const roadmapItems = [
+        { id: 'm1', month: '第 1 個月｜先止血', text: animal.microTips[0] },
+        { id: 'm2', month: '第 2 個月｜小實驗', text: animal.microTips[1] },
+        { id: 'm3', month: '第 3 個月｜留紀錄', text: '把這個月做得最順的 1 件小事記下來，整理成你的一句話介紹。' }
+      ];
+      let savedChecks = {};
+      try { savedChecks = JSON.parse(localStorage.getItem('tw_animal_roadmap') || '{}'); } catch (e) {}
+
+      appEl.innerHTML = `
+        <div class="fade-up space-y-6">
+
+          <!-- 第 1 站：我是誰？ -->
+          <section>
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-xs font-bold text-sage">第 1 站｜我是誰？</span>
+              <span class="text-[11px] text-ink-muted">可直接截圖保存</span>
+            </div>
+
+            <div id="share-card" class="bg-card border-2 border-ink rounded-2xl p-5 sm:p-7 shadow-sm">
+              <div class="flex items-center justify-between gap-2 flex-wrap pb-3 mb-4 border-b border-borderwarm">
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-ink text-white shrink-0">${fullCode}</span>
+                <span class="text-[11px] font-medium text-sage-dark text-right">${modeLabel}</span>
+              </div>
+
+              <div class="flex items-start gap-4 mb-4">
+                <div class="w-16 h-16 rounded-2xl bg-paper border border-borderwarm flex items-center justify-center text-4xl shrink-0">
+                  ${animal.emoji}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-terracotta-dark">${animal.type}</div>
+                  <h1 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-tight mt-0.5">${animal.name}</h1>
+                  <p class="text-xs sm:text-sm text-ink-muted mt-1 leading-relaxed">${animal.oneLiner}</p>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-terracotta-light/50 border border-terracotta/20 text-xs text-ink leading-relaxed mb-3">
+                ✨ ${modeNote}
+              </div>
+
+              <div class="p-3 rounded-xl bg-sage-light/60 border border-sage/20 text-xs text-ink leading-relaxed mb-4">
+                <strong>生態小筆記：</strong>${animal.eco}
+              </div>
+
+              <div class="pt-4 border-t border-borderwarm space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-ink">遇到事情，你腦中哪一顆燈最先亮？</span>
+                  <span class="text-[10px] text-ink-muted">只有先後，沒有高下</span>
+                </div>
+                ${ranked.map((item, idx) => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-paper border border-borderwarm/80">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-borderwarm text-ink">${badges[idx]}</span>
+                        <span class="text-xs font-bold text-ink">${item.name}</span>
+                        <span class="text-[10px] text-sage font-medium">（${item.role}）</span>
+                      </div>
+                      <p class="text-[11px] text-ink-muted mt-1 leading-snug break-words">${item.os}</p>
+                    </div>
+                    <span class="w-2.5 h-2.5 rounded-full ${item.color} shrink-0"></span>
+                  </div>
+                `).join('')}
+                <p class="text-[11px] text-ink-muted leading-relaxed pt-1">
+                  💡 <strong>小提醒：</strong>這不是考試打分數，而是你遇事時的「<strong>先後順序</strong>」。排在後面的燈<strong>不代表你不會、或不貼心</strong>，只是你平常習慣先用前面那幾招把問題解決掉！
+                </p>
+              </div>
+            </div>
+
+            <button id="dl-btn" onclick="downloadCard()" class="w-full mt-3 py-3 rounded-xl bg-ink hover:bg-ink/90 text-white font-semibold text-xs sm:text-sm cursor-pointer">
+              下載我的動物圖卡 (PNG)
+            </button>
+          </section>
+
+          <!-- 第 2 站：我適合和不適合什麼樣的環境？ -->
+          <section class="bg-card border border-borderwarm rounded-2xl p-5 sm:p-7 shadow-xs space-y-4">
+            <div class="text-xs font-bold text-sage">第 2 站｜我適合和不適合什麼樣的環境？</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 rounded-xl bg-sage-light/60 border border-sage/25">
+                <div class="font-bold text-sm text-sage-dark mb-1">🟢 綠燈環境（待著舒服）</div>
+                <p class="text-xs sm:text-sm text-ink leading-relaxed">${animal.envGreen}</p>
+              </div>
+              <div class="p-4 rounded-xl bg-terracotta-light/70 border border-terracotta/25">
+                <div class="font-bold text-sm text-terracotta-dark mb-1">🔴 紅燈地雷（會吸乾你）</div>
+                <p class="text-xs sm:text-sm text-ink leading-relaxed">${animal.envRed}</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-paper border border-borderwarm">
+              <div class="text-xs font-bold text-ink mb-2">適合你的角色方向</div>
+              <div class="flex flex-wrap gap-2 mb-3">
+                ${animal.roles.map(r => `<span class="text-xs px-2.5 py-1 rounded-lg bg-white border border-borderwarm text-ink font-medium">${r}</span>`).join('')}
+              </div>
+              <div class="text-xs text-ink-muted leading-relaxed">
+                <strong class="text-ink">一句話自我介紹模板：</strong>「${animal.valueLine}」
+              </div>
+            </div>
+          </section>
+
+          <!-- 第 3 站：怎麼跟不同類型的人自在相處？（每隻動物專屬技巧，絕不重複） -->
+          <section class="bg-card border border-borderwarm rounded-2xl p-5 sm:p-7 shadow-xs space-y-4">
+            <div class="text-xs font-bold text-sage">第 3 站｜怎麼跟不同類型的人自在相處？</div>
+            <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">
+              這不是要替身邊的人貼標籤，而是幫你看懂彼此平常的節奏——<strong>沒有誰絕對不能相處，只有需不需要多一點小技巧。</strong>
+            </p>
+            <div class="grid grid-cols-1 gap-3">
+              <div class="p-4 rounded-xl bg-sage-light/50 border border-sage/20">
+                <div class="font-bold text-sm text-sage-dark mb-2.5">💚 天生比較合拍的夥伴（節奏相近、溝通省力）</div>
+                <div class="space-y-2.5">
+                  ${friendsList.map(f => `
+                    <div class="p-3 rounded-xl bg-white/80 border border-sage/15">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-base">${f.emoji}</span>
+                        <span class="text-xs sm:text-sm text-ink font-bold">${f.name}</span>
+                        <span class="text-[11px] font-semibold text-sage-dark">・${f.type}</span>
+                        <span class="text-[10px] font-mono text-ink-muted">(${f.code})</span>
+                      </div>
+                      <p class="text-[11px] sm:text-xs text-ink-muted mt-1 leading-relaxed">${f.oneLiner}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-terracotta-light/60 border border-terracotta/20">
+                <div class="font-bold text-sm text-terracotta-dark mb-2.5">🤝 相處時可以多留意一下的夥伴（節奏不同，多溝通就順）</div>
+                <div class="space-y-2.5">
+                  ${clashList.map(f => `
+                    <div class="p-3 rounded-xl bg-white/80 border border-terracotta/15">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-base">${f.emoji}</span>
+                        <span class="text-xs sm:text-sm text-ink font-bold">${f.name}</span>
+                        <span class="text-[11px] font-semibold text-terracotta-dark">・${f.type}</span>
+                        <span class="text-[10px] font-mono text-ink-muted">(${f.code})</span>
+                      </div>
+                      <p class="text-[11px] sm:text-xs text-ink-muted mt-1 leading-relaxed">${f.oneLiner}</p>
+                      <p class="text-[11px] sm:text-xs text-ink mt-1.5 pt-1.5 border-t border-borderwarm/60 leading-relaxed">
+                        <strong class="text-terracotta-dark">💡 跟他相處的小技巧：</strong>${HOW_TO_CLICK[f.code] || '先講清楚彼此的目標，不要用猜的。'}
+                      </p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 第 4 站：如果沒有選擇，怎麼和平共處？（不重複第 3 站） -->
+          <section class="bg-card border border-borderwarm rounded-2xl p-5 sm:p-7 shadow-xs space-y-3">
+            <div class="text-xs font-bold text-terracotta-dark">第 4 站｜如果沒有選擇，怎麼和平共處？</div>
+            <div class="p-4 rounded-xl bg-paper border border-borderwarm">
+              <div class="font-bold text-sm text-ink mb-1">你自己的現場調適心法</div>
+              <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">${animal.coexist}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-terracotta-light/50 border border-terracotta/20">
+              <div class="font-bold text-sm text-terracotta-dark mb-1">暫時離不開環境時的自保方式</div>
+              <p class="text-xs sm:text-sm text-ink leading-relaxed">${animal.stopLoss}</p>
+            </div>
+          </section>
+
+          <!-- 第 5 站：如果有選擇，怎麼挑才不會重蹈覆轍？ -->
+          <section class="bg-card border border-borderwarm rounded-2xl p-5 sm:p-7 shadow-xs space-y-4">
+            <div class="text-xs font-bold text-sage">第 5 站｜如果有選擇，怎麼挑才不會重蹈覆轍？</div>
+            <div class="p-4 rounded-xl bg-ink text-white">
+              <div class="text-[11px] text-white/75 mb-1">結合你目前的現實處境：${ctxInfo.label}</div>
+              <p class="text-xs sm:text-sm leading-relaxed">${ctxInfo.strategy}</p>
+            </div>
+            <div class="space-y-2">
+              <div class="font-bold text-sm text-ink">面試或合作前的 3 個防雷檢查</div>
+              ${animal.screening.map((s, i) => `
+                <div class="p-3 rounded-xl bg-paper border border-borderwarm flex items-start gap-2.5 text-xs sm:text-sm text-ink">
+                  <span class="font-mono font-bold text-sage shrink-0">0${i + 1}</span>
+                  <span>${s}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 第 6 站：我的人生做到什麼，會變得更好？ -->
+          <section class="bg-sage text-white rounded-2xl p-5 sm:p-7 shadow-sm space-y-4">
+            <div class="text-xs font-bold text-white/80">第 6 站｜我的人生做到什麼，會變得更好？</div>
+            <div class="space-y-2">
+              <div class="font-bold text-sm">平常最容易卡住的 2 個盲點</div>
+              ${animal.blindSpots.map(b => `
+                <div class="p-3 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm leading-relaxed">• ${b}</div>
+              `).join('')}
+            </div>
+            <div class="pt-2">
+              <div class="font-bold text-sm mb-2">未來 3 個月的小目標（每個月做 1 件就好）</div>
+              <div class="space-y-2">
+                ${roadmapItems.map(item => `
+                  <label class="flex items-start gap-3 p-3 rounded-xl bg-white/10 border border-white/15 cursor-pointer">
+                    <input type="checkbox" ${savedChecks[item.id] ? 'checked' : ''} onchange="toggleRoadmap('${item.id}', this.checked)" class="mt-1 w-4 h-4 accent-terracotta shrink-0" />
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-white">${item.month}</div>
+                      <p class="text-xs text-white/85 leading-relaxed mt-0.5">${item.text}</p>
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+              <p class="text-[11px] text-white/70 mt-2">勾選進度會自動存在你的手機／瀏覽器裡，下次打開還在喔。</p>
+            </div>
+          </section>
+
+          <!-- 雙人代碼配對 -->
+          <section class="bg-card border border-borderwarm rounded-2xl p-5 sm:p-7 shadow-xs">
+            <h2 class="font-serif text-base sm:text-lg font-bold text-ink mb-2">輸入對方代碼，看看你們合不合？</h2>
+            <p class="text-xs text-ink-muted mb-3">例如輸入 <code>GE</code>、<code>AS</code> 或 <code>SG-PRO</code>：</p>
+            <div class="flex gap-2">
+              <input id="partner-input" type="text" placeholder="輸入對方代碼（如 GE）" class="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl border border-borderwarm bg-paper text-sm text-ink focus:outline-none focus:border-sage" />
+              <button onclick="checkPartner('${animal.code}')" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-xs sm:text-sm shrink-0 cursor-pointer">配對</button>
+            </div>
+            <div id="partner-result" class="mt-3 hidden"></div>
+          </section>
+
+          <!-- 全部 12 種臺灣特有種總覽 -->
+          <details class="bg-card border border-borderwarm rounded-2xl p-5 shadow-xs">
+            <summary class="font-serif font-bold text-sm sm:text-base text-ink cursor-pointer">展開查看：全部 12 種臺灣特有種對照表（點擊可看介紹）</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+              ${ANIMAL_LIST.map(a => `
+                <button type="button" onclick="openAnimalModal('${a.code}')" class="w-full text-left p-3 rounded-xl ${a.code === animal.code ? 'bg-sage-light border border-sage' : 'bg-paper border border-borderwarm/80 hover:border-sage/60'} flex items-center justify-between gap-2.5 transition-all cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-xl shrink-0">${a.emoji}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-ink">${a.name} <span class="font-mono text-[10px] text-sage">${a.code}</span></div>
+                      <div class="text-[11px] text-ink-muted truncate">${a.type}</div>
+                    </div>
+                  </div>
+                  <span class="text-[10px] text-sage font-semibold shrink-0">看介紹 →</span>
+                </button>
+              `).join('')}
+            </div>
+          </details>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pb-4">
+            <button onclick="copyShareLink()" class="w-full sm:w-auto py-3 px-6 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-xs sm:text-sm cursor-pointer">
+              🔗 複製我的完整報告分享連結
+            </button>
+            <button onclick="resetQuiz()" class="w-full sm:w-auto py-3 px-6 rounded-xl bg-white hover:bg-paper border border-borderwarm text-xs sm:text-sm text-ink-muted hover:text-ink cursor-pointer">
+              重新做一次測驗
+            </button>
+          </div>
+
+        </div>
+      `;
+    }
+
+    function startQuiz() {
+      state.view = 'quiz';
+      state.idx = 0;
+      state.answers = {};
+      state.motives = [];
+      render();
+    }
+
+    function selectSingle(qId, key) {
+      state.answers[qId] = key;
+      render();
+      setTimeout(() => {
+        state.idx += 1;
+        render();
+      }, 160);
+    }
+
+    function toggleMotive(k) {
+      const i = state.motives.indexOf(k);
+      if (i >= 0) {
+        state.motives.splice(i, 1);
+      } else if (state.motives.length < 2) {
+        state.motives.push(k);
+      } else {
+        showToast('最多選 2 項喔！');
+      }
+      render();
+    }
+
+    function nextFromMulti() {
+      state.idx += 1;
+      render();
+    }
+
+    function selectContext(k) {
+      state.context = k;
+      state.view = 'result';
+      render();
+    }
+
+    function prevQuestion() {
+      if (state.idx > 0) state.idx -= 1;
+      else state.view = 'intro';
+      render();
+    }
+
+    function resetQuiz() {
+      state.view = 'intro';
+      state.idx = 0;
+      state.answers = {};
+      state.motives = [];
+      render();
+    }
+
+    function toggleRoadmap(id, checked) {
+      try {
+        const data = JSON.parse(localStorage.getItem('tw_animal_roadmap') || '{}');
+        data[id] = checked;
+        localStorage.setItem('tw_animal_roadmap', JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function checkPartner(myCode) {
+      const raw = (document.getElementById('partner-input').value || '').toUpperCase().trim().split('-')[0];
+      const box = document.getElementById('partner-result');
+      const me = ANIMALS[myCode];
+      const them = ANIMALS[raw];
+      box.classList.remove('hidden');
+
+      if (!them) {
+        box.innerHTML = `<div class="p-3 rounded-xl bg-paper border border-borderwarm text-xs text-ink-muted">找不到代碼「${raw || '空白'}」，請輸入兩碼代碼（例如 SG、GE、AS）。</div>`;
+        return;
+      }
+      const isFriend = me.friends.includes(raw);
+      const isClash = me.clash.includes(raw);
+      let msg = '你們是「互補觀察組」，平常各自發揮，記得先講好分工就好！';
+      if (raw === myCode) msg = '你們是「同類夥伴」！超懂彼此的點，但也要小心兩個人同時踩到一樣的盲點。';
+      else if (isFriend) msg = '你們是「最合拍的好朋友組」！溝通順暢、節奏很搭。';
+      else if (isClash) msg = `你們節奏差比較多，小技巧：${HOW_TO_CLICK[raw] || '多用文字講清楚目標，不要用猜的。'}`;
+
+      box.innerHTML = `
+        <div class="p-3.5 rounded-xl bg-paper border border-borderwarm text-xs sm:text-sm text-ink leading-relaxed">
+          <div class="font-bold mb-1">${me.emoji} ${me.name} × ${them.emoji} ${them.name}</div>
+          <p class="text-ink-muted">${msg}</p>
+        </div>
+      `;
+    }
+
+    function downloadCard() {
+      const el = document.getElementById('share-card');
+      const btn = document.getElementById('dl-btn');
+      if (!el || typeof html2canvas === 'undefined') {
+        showToast('請直接截圖保存這張圖卡喔！');
+        return;
+      }
+      btn.textContent = '正在產生圖卡...';
+      btn.disabled = true;
+      html2canvas(el, { scale: 2, backgroundColor: '#FFFFFF' })
+        .then(canvas => {
+          const link = document.createElement('a');
+          link.download = `${window.__EXPORT_NAME__ || '臺灣特有種'}_${window.__EXPORT_CODE__ || ''}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('已下載你的專屬動物圖卡！');
+        })
+        .catch(() => showToast('預覽視窗受限，公開網頁後即可正常下載，目前可先截圖保存喔！'))
+        .finally(() => {
+          btn.textContent = '下載我的動物圖卡 (PNG)';
+          btn.disabled = false;
+        });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2800);
+    }
+
+    function buildShareUrl() {
+      const payload = { a: state.answers, m: state.motives, c: state.context };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const base = window.location.href.split('?')[0].split('#')[0];
+      return `${base}?r=${encodeURIComponent(encoded)}`;
+    }
+
+    function copyShareLink() {
+      const url = buildShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => showToast('已複製完整報告連結！公開網站後貼給朋友即可直接打開'))
+          .catch(() => fallbackCopyText(url));
+      } else {
+        fallbackCopyText(url);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製完整報告連結！公開網站後貼給朋友即可直接打開');
+      } catch (e) {
+        showToast('無法自動複製，請從網址列複製連結喔！');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function loadSharedResultFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get('r');
+        if (!raw) return false;
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(raw)))));
+        if (decoded && decoded.a) {
+          state.answers = decoded.a;
+          state.motives = Array.isArray(decoded.m) ? decoded.m : [];
+          state.context = decoded.c || 'CASH';
+          state.view = 'result';
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function openAnimalModal(code) {
+      const a = ANIMALS[code];
+      if (!a) return;
+      const modal = document.getElementById('animal-modal');
+      const content = document.getElementById('animal-modal-content');
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3 pb-3 mb-4 border-b border-borderwarm">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-paper border border-borderwarm flex items-center justify-center text-3xl shrink-0">${a.emoji}</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 class="font-serif text-lg font-bold text-ink">${a.name}</h3>
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-ink text-white">${a.code}</span>
+              </div>
+              <div class="text-xs font-semibold text-terracotta-dark">${a.type}</div>
+            </div>
+          </div>
+          <button type="button" onclick="closeAnimalModal()" class="w-8 h-8 rounded-lg bg-paper hover:bg-borderwarm/60 text-ink-muted flex items-center justify-center text-sm shrink-0 cursor-pointer" aria-label="關閉">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs sm:text-sm leading-relaxed">
+          <p class="text-ink font-medium">${a.oneLiner}</p>
+
+          <div class="p-3 rounded-xl bg-sage-light/60 border border-sage/20 text-xs text-ink">
+            <strong>生態小筆記：</strong>${a.eco}
+          </div>
+
+          <div class="p-3 rounded-xl bg-paper border border-borderwarm text-xs text-ink">
+            <div class="font-bold text-sage-dark mb-1">🟢 待著舒服的環境</div>
+            <p class="text-ink-muted">${a.envGreen}</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-terracotta-light/60 border border-terracotta/20 text-xs text-ink">
+            <div class="font-bold text-terracotta-dark mb-1">🔴 會吸乾他的地雷</div>
+            <p class="text-ink">${a.envRed}</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-paper border border-borderwarm text-xs">
+            <div class="font-bold text-ink mb-1.5">適合的角色方向</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${a.roles.map(r => `<span class="px-2 py-0.5 rounded-md bg-white border border-borderwarm text-ink text-[11px]">${r}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-sage-light/40 border border-sage/20 text-xs text-ink">
+            <div class="font-bold text-sage-dark mb-1">💡 跟他相處的小技巧</div>
+            <p>${HOW_TO_CLICK[a.code] || '先講清楚彼此的目標，不要用猜的。'}</p>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeAnimalModal()" class="w-full mt-4 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-xs sm:text-sm cursor-pointer">
+          知道了，關閉介紹
+        </button>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAnimalModal() {
+      const modal = document.getElementById('animal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    loadSharedResultFromUrl();
+    render();
+  </script>
+</body>
+</html>
